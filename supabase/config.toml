@@ -1,0 +1,16 @@
+project_id = "shopledger"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+# private schema is deliberately NOT exposed through the Data API.
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
