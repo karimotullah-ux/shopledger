@@ -1,16 +1,32 @@
 @import "tailwindcss";
 
-/* Mobile-first base for small shop owners on low-end phones. */
+/*
+ * ShopLedger visual identity
+ * Ledger ink + brass + warm paper: a modern shop book, not generic fintech.
+ */
+:root {
+  --ledger-ink: #5a3a6e;
+  --ledger-ink-deep: #46305a;
+  --ledger-brass: #b98235;
+  --ledger-brass-soft: #e8dcc3;
+  --ledger-paper: #f3ead9;
+  --ledger-card: #fbf5e9;
+}
+
 html {
-  background: #f4f4f5;
+  background: var(--ledger-paper);
 }
 
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(circle at top left, rgba(16, 185, 129, 0.14), transparent 34rem),
-    #f4f4f5;
-  color: #18181b;
+    radial-gradient(circle at 12% -8%, rgba(185, 130, 53, 0.18), transparent 30rem),
+    radial-gradient(circle at 105% 88%, rgba(90, 58, 110, 0.13), transparent 32rem),
+    linear-gradient(rgba(90, 58, 110, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90, 58, 110, 0.03) 1px, transparent 1px),
+    var(--ledger-paper);
+  background-size: auto, auto, 100% 34px, 34px 100%, auto;
+  color: #33283a;
   font-family:
     Inter, ui-sans-system, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -21,4 +37,119 @@ body {
 button,
 input {
   font: inherit;
+}
+
+.font-ledger {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.market-awning {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ledger-ink) 0 34px,
+    #eadfc6 34px 52px,
+    var(--ledger-brass) 52px 68px,
+    #eadfc6 68px 86px
+  );
+}
+
+.ledger-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(185, 130, 53, 0.32);
+  background:
+    linear-gradient(180deg, rgba(255, 250, 240, 0.96), rgba(251, 245, 233, 0.98)),
+    var(--ledger-card);
+  box-shadow:
+    0 28px 70px rgba(70, 48, 90, 0.15),
+    0 8px 24px rgba(70, 48, 90, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.ledger-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--ledger-ink),
+    var(--ledger-brass) 48%,
+    #e7c878 72%,
+    var(--ledger-ink)
+  );
+}
+
+.ledger-card::after {
+  content: "₦";
+  position: absolute;
+  right: -0.18em;
+  bottom: -0.42em;
+  z-index: -1;
+  color: rgba(90, 58, 110, 0.055);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.ledger-rule {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(185, 130, 53, 0.72),
+    rgba(90, 58, 110, 0.32),
+    transparent
+  );
+}
+
+.brand-seal {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(231, 200, 120, 0.32), transparent 42%),
+    linear-gradient(145deg, #715184, var(--ledger-ink) 58%, var(--ledger-ink-deep));
+  box-shadow:
+    0 14px 30px rgba(70, 48, 90, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.primary-action {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #715184, var(--ledger-ink) 58%, var(--ledger-ink-deep));
+  box-shadow:
+    0 16px 32px rgba(70, 48, 90, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.primary-action::after {
+  content: "";
+  position: absolute;
+  inset: auto 18px 0;
+  height: 3px;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(90deg, transparent, #e7c878, transparent);
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise-in {
+    animation: rise-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .rise-in-delayed {
+    animation: rise-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }

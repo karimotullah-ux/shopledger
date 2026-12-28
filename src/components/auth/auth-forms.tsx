@@ -31,7 +31,7 @@ function SubmitButton({
 }) {
   return (
     <button type="submit" disabled={pending} className={primaryButtonClassName}>
-      {pending ? pendingText : children}
+      {pending ? pendingText : <>{children} <span aria-hidden="true">→</span></>}
     </button>
   );
 }
