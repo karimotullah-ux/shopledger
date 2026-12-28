@@ -56,16 +56,55 @@ sha256sum "$enc_file" > "${enc_file}.sha256"
 echo "Backup written: ${enc_file} ($(du -h "$enc_file" | cut -f1))"
 
 if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
-  endpoint_args=()
-  if [ -n "${BACKUP_S3_ENDPOINT:-}" ]; then
-    endpoint_args+=(--endpoint-url "$BACKUP_S3_ENDPOINT")
+  # GitHub secret values are sometimes pasted with a trailing newline.
+  # Bucket names, endpoints and S3 credentials never contain whitespace;
+  # leaving it in place breaks SigV4 signing (SignatureDoesNotMatch).
+  BACKUP_S3_BUCKET="$(printf '%s' "$BACKUP_S3_BUCKET" | tr -d '[:space:]')"
+  BACKUP_S3_ENDPOINT="$(printf '%s' "${BACKUP_S3_ENDPOINT:-}" | tr -d '[:space:]')"
+  AWS_ACCESS_KEY_ID="$(printf '%s' "${AWS_ACCESS_KEY_ID:-}" | tr -d '[:space:]')"
+  AWS_SECRET_ACCESS_KEY="$(printf '%s' "${AWS_SECRET_ACCESS_KEY:-}" | tr -d '[:space:]')"
+  export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+
+  aws_args=()
+  if [ -n "$BACKUP_S3_ENDPOINT" ]; then
+    aws_args+=(--endpoint-url "$BACKUP_S3_ENDPOINT")
+    case "$BACKUP_S3_ENDPOINT" in
+      *://s3.*.backblazeb2.com*)
+        # Backblaze B2 signs requests with the cluster/region embedded
+        # in the endpoint host (for example us-east-005). The AWS CLI
+        # default region does not match it, which also causes
+        # SignatureDoesNotMatch, so derive and pass it explicitly.
+        backup_s3_region="${BACKUP_S3_ENDPOINT#*://s3.}"
+        backup_s3_region="${backup_s3_region%%.backblazeb2.com*}"
+        aws_args+=(--region "$backup_s3_region")
+        ;;
+      *.r2.cloudflarestorage.com*)
+        aws_args+=(--region auto)
+        ;;
+    esac
   fi
+
+  # Newer AWS CLI versions add default S3 checksum trailers that some
+  # S3-compatible providers, including Backblaze B2, reject or sign
+  # differently. The encrypted backup already has a SHA-256 sidecar,
+  # so only calculate provider checksums when an operation requires one.
+  export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
+  export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+
+  upload_backup_file() {
+    aws s3api put-object \
+      --bucket "$BACKUP_S3_BUCKET" \
+      --key "$2" \
+      --body "$1" \
+      "${aws_args[@]}" >/dev/null
+  }
+
   echo "Uploading to s3://${BACKUP_S3_BUCKET}/daily/"
-  aws s3 cp "$enc_file" "s3://${BACKUP_S3_BUCKET}/daily/${base}.dump.enc" "${endpoint_args[@]}"
-  aws s3 cp "${enc_file}.sha256" "s3://${BACKUP_S3_BUCKET}/daily/${base}.dump.enc.sha256" "${endpoint_args[@]}"
+  upload_backup_file "$enc_file" "daily/${base}.dump.enc"
+  upload_backup_file "${enc_file}.sha256" "daily/${base}.dump.enc.sha256"
   if [ "$(date -u +%d)" = "01" ]; then
     echo "First of month: also uploading monthly copy"
-    aws s3 cp "$enc_file" "s3://${BACKUP_S3_BUCKET}/monthly/${base}.dump.enc" "${endpoint_args[@]}"
+    upload_backup_file "$enc_file" "monthly/${base}.dump.enc"
   fi
 else
   echo "BACKUP_S3_BUCKET not set: keeping local copy only."
