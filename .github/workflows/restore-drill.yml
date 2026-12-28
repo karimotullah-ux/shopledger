@@ -18,7 +18,9 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:16
+        # Supabase dumps include PostgreSQL 17 settings such as
+        # transaction_timeout; restoring into PostgreSQL 16 fails.
+        image: postgres:17
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: shopledger_restore_drill
