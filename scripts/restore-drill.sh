@@ -19,12 +19,15 @@
 #                         daily/shopledger-20261228-103321.dump.enc
 #                         Default: latest .dump.enc under daily/.
 #
-# The drill first applies the Supabase stub + migrations to the
-# throwaway database, mirroring a fresh Supabase project. It then
-# restores the public-schema backup in sections so placeholder
-# auth.users rows can be inserted for restored profiles before the
-# foreign key is created in the post-data section. No production
-# database is touched.
+# The drill first applies the Supabase stub plus the private
+# membership helpers that public RLS policies depend on. It does
+# not apply the full migrations first: the backup itself contains
+# the public schema, and restoring it over an already-migrated
+# public schema makes pg_restore's sectioned --clean drops fail
+# on foreign-key dependencies. It restores the backup in sections
+# so placeholder auth.users rows can be inserted for restored
+# profiles before the foreign key is created in the post-data
+# section. No production database is touched.
 set -euo pipefail
 
 : "${DATABASE_URL:?DATABASE_URL is required}"
@@ -123,13 +126,51 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
   -in "$enc_file" -out "$dump_file" \
   -pass env:BACKUP_PASSPHRASE
 
-echo "Preparing throwaway database (Supabase stub + migrations)"
+echo "Preparing throwaway database (Supabase stub + private helpers)"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q \
   -f tests/db/supabase-stub.sql
-for migration in supabase/migrations/*.sql; do
-  echo "Applying ${migration}"
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$migration"
-done
+# Public RLS policies in the backup call these private helpers.
+# check_function_bodies is disabled because public.business_members
+# does not exist until the backup schema is restored.
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+set check_function_bodies = off;
+create or replace function private.is_business_member(p_business_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.business_members m
+    where m.business_id = p_business_id
+      and m.user_id = (select auth.uid())
+  );
+$$;
+create or replace function private.is_business_owner(p_business_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.business_members m
+    where m.business_id = p_business_id
+      and m.user_id = (select auth.uid())
+      and m.role = 'owner'
+  );
+$$;
+revoke execute on function private.is_business_member(uuid) from public, anon;
+revoke execute on function private.is_business_owner(uuid) from public, anon;
+grant execute on function private.is_business_member(uuid) to authenticated;
+grant execute on function private.is_business_owner(uuid) to authenticated;
+SQL
 
 echo "Restoring backup schema (pre-data)"
 pg_restore \
