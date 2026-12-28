@@ -92,3 +92,13 @@ A backup that has never been restored is a hope, not a backup.
 Drill before pilot data, then quarterly: restore the latest
 nightly backup into staging, run the verification checks above,
 record date/duration/result in the verification report.
+
+The manual **Restore drill** GitHub Actions workflow
+(`.github/workflows/restore-drill.yml`) automates the drill
+without touching production: it downloads the latest encrypted
+backup from B2/R2, verifies the checksum, decrypts it with the
+GitHub secret passphrase, restores it into a throwaway Postgres
+service after applying the Supabase stub + migrations, inserts
+placeholder Auth users for restored profiles, and verifies row
+counts, active sales revenue, five public tables, RLS on every
+public table, and restored public policies.
