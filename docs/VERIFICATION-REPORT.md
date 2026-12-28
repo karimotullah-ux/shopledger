@@ -84,7 +84,7 @@ upload, remove, anon list/download).
   unique index + race-safe `create_business()`).
 - Test stub only: role creation made idempotent.
 
-## Unresolved limitations
+## Unresolved limitations (as of 14 December 2026)
 
 - Live Supabase validation not performed — needs owner's test
   project (plan + script ready).
@@ -95,3 +95,30 @@ upload, remove, anon list/download).
   database backup covers image paths only.
 - Auth users are outside the `public`-schema backup; new-project
   restore requires recreating them (documented).
+
+## Addendum — 28 December 2026 live validation, backup and restore drill
+
+- **Live Supabase validation — PASSED.** All 4 migrations were
+  applied to the owner's Supabase test project; 5 public tables
+  exist with Row Level Security enabled; the private
+  `product-images` bucket exists; the live test suite passed
+  **14 tests, 0 failures** (authentication, onboarding guard
+  including concurrency, business isolation, sales functions,
+  storage policies).
+- **Off-site backup — PASSED.** Manual GitHub Actions run
+  “Nightly encrypted backup #2” dumped and AES-256-encrypted the
+  database (`shopledger-20261228-103321.dump.enc`, 32K) and
+  uploaded the encrypted file and checksum to Backblaze B2 under
+  `daily/`, ending “Backup complete.”
+- **Restore drill — PASSED.** Manual GitHub Actions run
+  “Restore drill #2” downloaded that backup from B2, verified the
+  checksum, decrypted it, restored it into a throwaway
+  PostgreSQL 17 database, and verified
+  `profiles=3 businesses=3 business_members=1 products=1 sales=1`,
+  `active_sales_revenue_kobo=0`, `public_tables=5`,
+  `tables_without_rls=0`, and `public_policies=11`, ending
+  “Restore drill complete.” Production Supabase was not touched.
+- Remaining limitations: product-image file sync is documented
+  but not automated yet, and Auth users remain outside the
+  `public`-schema backup, so a new-project restore still requires
+  recreating Auth users with their original UUIDs.
