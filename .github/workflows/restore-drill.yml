@@ -1,0 +1,50 @@
+name: Restore drill
+
+# Manual only. Downloads the latest encrypted backup from B2/R2,
+# decrypts it with the GitHub secret passphrase, restores it into
+# a throwaway Postgres service, and verifies tables/RLS/counts.
+# Production Supabase is never touched.
+on:
+  workflow_dispatch:
+    inputs:
+      backup_key:
+        description: "Exact backup key (blank = latest under daily/)"
+        required: false
+        type: string
+
+jobs:
+  restore-drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shopledger_restore_drill
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shopledger_restore_drill"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client + AWS CLI
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client awscli
+
+      - name: Run restore drill
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/shopledger_restore_drill
+          RESTORE_DRILL_CONFIRM: "yes"
+          BACKUP_KEY: ${{ inputs.backup_key }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: bash scripts/restore-drill.sh
