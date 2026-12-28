@@ -4,10 +4,13 @@ A simple product catalogue and daily sales recording app for small
 shop owners. Mobile-first, Nigerian Naira, one product per sale,
 sales revenue summaries (today / week / month).
 
-**Current state: Step 0 + verification stage complete.**
-No user-facing screens yet. See `docs/VERIFICATION-REPORT.md`
-and `docs/OWNER-SETUP-CHECKLIST.md` for the three owner-account
-steps that unblock live Supabase validation.
+**Current state: Step 0 verification complete; Screen 1 built for review.**
+Live Supabase validation, off-site encrypted backup to Backblaze
+B2, and a restore drill have passed. Screen 1 adds sign up, email
+verification notice/resend, log in, forgot/reset password, and a
+protected signed-in entry page. Business onboarding is Screen 2
+and has not been built yet. See `docs/VERIFICATION-REPORT.md`
+and `docs/AUTH-SCREEN-1.md`.
 
 ## Stack
 
@@ -20,9 +23,16 @@ Storage) · Zod · free-tier infrastructure.
 shopledger/
 ├── src/
 │   ├── app/
-│   │   ├── api/health/route.ts   # foundation health check (no screens yet)
+│   │   ├── api/health/route.ts   # foundation health check
+│   │   ├── login/ signup/        # Screen 1 auth pages
+│   │   ├── forgot-password/ reset-password/ verify-email/
+│   │   ├── app/page.tsx          # protected signed-in entry
+│   │   ├── auth/callback/        # email verification/reset callback
 │   │   └── globals.css           # Tailwind entry
+│   ├── components/auth/          # mobile-first auth shell + forms
+│   ├── proxy.ts                  # session refresh + route protection
 │   └── lib/
+│       ├── auth/                 # server actions + validation/errors
 │       ├── env.ts                # validated public env vars (Zod)
 │       ├── money.ts              # integer-kobo helpers, ₦ formatting
 │       ├── products.ts           # units, quantity rules, product schema
@@ -36,10 +46,13 @@ shopledger/
 │       ├── 20261214000002_security_and_functions.sql
 │       ├── 20261214000003_storage.sql
 │       └── 20261214000004_one_business_per_owner.sql
-├── tests/db/
-│   ├── supabase-stub.sql         # test-only Supabase platform stub
-│   └── run-tests.mjs             # 36 automated database tests
+├── tests/
+│   ├── auth/run-auth-tests.mjs   # 12 auth validation/error tests
+│   └── db/
+│       ├── supabase-stub.sql     # test-only Supabase platform stub
+│       └── run-tests.mjs         # 36 automated database tests
 ├── docs/STEP-0-REPORT.md
+├── docs/AUTH-SCREEN-1.md
 ├── .env.example
 └── package.json
 ```
@@ -83,6 +96,7 @@ npm run dev
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Dashboard → Project Settings → API | Safe in browser |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page ("anon public" key) | Safe in browser; RLS protects data |
+| `NEXT_PUBLIC_SITE_URL` | Your app origin | Optional locally; set in production for email links |
 
 Never add the service-role key to `.env.local` or prefix any secret
 with `NEXT_PUBLIC_`.
@@ -103,11 +117,16 @@ with `NEXT_PUBLIC_`.
    private storage bucket.
 4. In the dashboard: Authentication → Providers → Email: enable
    email sign-up and "Confirm email".
-5. Copy the project URL + anon key into `.env.local` (local) and
-   into your hosting provider's env settings (production).
-6. Optional later: custom SMTP (e.g. Resend free tier) under
-   Authentication → SMTP, because Supabase's built-in sender only
-   mails project team members. Needed before real sign-ups.
+5. Authentication → URL Configuration: set Site URL to the app
+   origin and add redirect URLs for
+   `http://localhost:3000/auth/callback` and the production
+   equivalent, e.g. `https://your-domain.example/auth/callback`.
+6. Copy the project URL + anon key into `.env.local` (local) and
+   into your hosting provider's env settings (production). Set
+   `NEXT_PUBLIC_SITE_URL` to the production origin.
+7. Before real pilot sign-ups: custom SMTP (e.g. Resend free
+   tier) under Authentication → SMTP, because Supabase's built-in
+   sender only mails project team members.
 
 ## Connecting GitHub (one-time)
 
@@ -131,6 +150,7 @@ git push -u origin main
 ## Tests
 
 ```bash
+npm run test:auth   # 12 auth validation/error tests
 npm run test:db     # 36 database tests (embedded Postgres, no setup)
 npm run typecheck
 npm run build

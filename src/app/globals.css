@@ -1,3 +1,24 @@
 @import "tailwindcss";
 
-/* Mobile-first base. Screen-level styling arrives with Screen 1+. */
+/* Mobile-first base for small shop owners on low-end phones. */
+html {
+  background: #f4f4f5;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at top left, rgba(16, 185, 129, 0.14), transparent 34rem),
+    #f4f4f5;
+  color: #18181b;
+  font-family:
+    Inter, ui-sans-system, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input {
+  font: inherit;
+}

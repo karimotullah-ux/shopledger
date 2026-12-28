@@ -24,7 +24,8 @@
     "start": "next start",
     "test:db": "node tests/db/run-tests.mjs",
     "typecheck": "tsc --noEmit",
-    "test:live": "node tests/live/run-live-tests.mjs"
+    "test:live": "node tests/live/run-live-tests.mjs",
+    "test:auth": "node tests/auth/run-auth-tests.mjs"
   },
   "version": "0.1.0"
 }
