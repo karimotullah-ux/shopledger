@@ -46,6 +46,13 @@ Local copies are pruned after 30 days by the script.
 The database URL contains the database password; treat it like
 the service-role key.
 
+For Backblaze B2, `scripts/backup.sh` derives the signing region
+from the endpoint host (for example `us-east-005` from
+`s3.us-east-005.backblazeb2.com`) and disables the AWS CLI's
+default S3 checksum trailers. Both are required for reliable B2
+uploads; otherwise B2 can reject the request with
+`SignatureDoesNotMatch`.
+
 ## Restore procedure
 
 1. Download the chosen `.dump.enc` (+ `.sha256`) from the bucket.
