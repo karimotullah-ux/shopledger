@@ -1,0 +1,36 @@
+name: Nightly encrypted backup
+
+# 02:15 UTC = 03:15 Africa/Lagos, after the trading day.
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client + AWS CLI
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client awscli
+
+      - name: Run encrypted backup
+        env:
+          # Repository secrets (Settings -> Secrets and variables -> Actions):
+          #   SUPABASE_DB_URL       session-pooler connection string
+          #   BACKUP_PASSPHRASE     encryption passphrase (keep offline copy)
+          #   BACKUP_S3_BUCKET      R2/B2 bucket name
+          #   BACKUP_S3_ENDPOINT    R2/B2 S3 endpoint
+          #   AWS_ACCESS_KEY_ID     bucket access key
+          #   AWS_SECRET_ACCESS_KEY bucket secret key
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: bash scripts/backup.sh
