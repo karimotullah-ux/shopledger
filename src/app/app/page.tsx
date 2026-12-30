@@ -1,66 +1,81 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BrandMark } from "@/components/auth/auth-shell";
-import { signOut } from "@/lib/auth/actions";
+import { AppHeader } from "@/components/app/app-header";
+import { FormNotice } from "@/components/auth/auth-shell";
+import { getCurrentBusiness } from "@/lib/onboarding/business";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your shop" };
 
-export default async function AppPage() {
+export default async function AppPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ message?: string }>;
+}) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
   if (!user?.email_confirmed_at) {
     redirect("/login?next=/app");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .maybeSingle();
+  // First login lands on onboarding once; returning owners come here.
+  const business = await getCurrentBusiness();
+  if (!business) {
+    redirect("/app/onboarding");
+  }
 
-  const displayName = profile?.full_name?.trim() || user.email || "Shop owner";
+  const { message } = await searchParams;
+  const notice =
+    message === "shop-created"
+      ? "Your shop is set up. Welcome to ShopLedger."
+      : message === "logo-not-saved"
+        ? "Your shop is set up, but the logo could not be saved. You can add it later in Settings."
+        : undefined;
 
   return (
     <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden px-5 pb-8 pt-0">
       <div aria-hidden="true" className="market-awning absolute inset-x-0 top-0 h-2.5" />
-      <header className="rise-in relative mb-8 mt-7 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <BrandMark />
-          <span>
-            <span className="font-ledger block text-[1.65rem] font-bold leading-none tracking-tight text-[#46305a]">
-              ShopLedger
-            </span>
-            <span className="mt-1 block text-sm font-medium text-[#6f6076]">
-              Your shop, beautifully recorded
-            </span>
-          </span>
-        </div>
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="min-h-11 rounded-full border border-[#d8c9ae] bg-[#fbf5e9]/90 px-4 py-2 text-sm font-extrabold text-[#46305a] shadow-sm transition hover:bg-[#fffaf0] focus:outline-none focus:ring-4 focus:ring-[#e8dcc3]"
-          >
-            Log out
-          </button>
-        </form>
-      </header>
-
+      <AppHeader />
       <section className="ledger-card rise-in-delayed relative rounded-[2rem] p-6 sm:p-8">
         <div className="relative">
-          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#8a5a12]">
-            You are signed in
-          </p>
-          <h1 className="font-ledger mt-3 text-[2.15rem] font-bold leading-[1.05] tracking-tight text-[#46305a]">
-            Welcome, {displayName}
-          </h1>
-          <p className="mt-3 text-base leading-7 text-[#6f6076]">
-            Your account is verified and ready. Business setup is the next
-            screen: you will add your shop name there before creating products
-            and recording sales.
+          {notice ? (
+            <div className="mb-6">
+              <FormNotice message={notice} />
+            </div>
+          ) : null}
+          <div className="flex items-center gap-4">
+            {business.logoUrl ? (
+              // Signed URL from private storage; plain img keeps this light.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={business.logoUrl}
+                alt={`${business.name} logo`}
+                className="size-16 shrink-0 rounded-2xl border border-[#e2d5bd] object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="brand-seal grid size-16 shrink-0 place-items-center rounded-2xl text-2xl font-bold text-[#f3dfae] ring-1 ring-[#b98235]/70"
+              >
+                <span className="font-ledger">
+                  {business.name.trim().charAt(0).toUpperCase() || "₦"}
+                </span>
+              </span>
+            )}
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#8a5a12]">
+                Your shop
+              </p>
+              <h1 className="font-ledger mt-1 text-[1.9rem] font-bold leading-[1.05] tracking-tight text-[#46305a]">
+                {business.name}
+              </h1>
+            </div>
+          </div>
+          <p className="mt-4 text-base leading-7 text-[#6f6076]">
+            Your shop is ready. Products are the next screen: you will add
+            what you sell there, then record daily sales against it.
           </p>
           <div aria-hidden="true" className="ledger-rule mt-6 h-px w-full" />
           <dl className="mt-6 rounded-2xl border border-[#e2d5bd] bg-[#f7efe0] p-4 text-base">

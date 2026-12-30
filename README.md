@@ -4,13 +4,17 @@ A simple product catalogue and daily sales recording app for small
 shop owners. Mobile-first, Nigerian Naira, one product per sale,
 sales revenue summaries (today / week / month).
 
-**Current state: Step 0 verification complete; Screen 1 built for review.**
+**Current state: Step 0 verification complete; Screen 1 accepted;
+Screen 2 built for review.**
 Live Supabase validation, off-site encrypted backup to Backblaze
 B2, and a restore drill have passed. Screen 1 adds sign up, email
 verification notice/resend, log in, forgot/reset password, and a
-protected signed-in entry page. Business onboarding is Screen 2
-and has not been built yet. See `docs/VERIFICATION-REPORT.md`
-and `docs/AUTH-SCREEN-1.md`.
+protected signed-in entry page; Abdulafeez accepted it on
+2026-12-30. Screen 2 adds business onboarding (shop name +
+optional logo, atomic create, first-login routing). Products are
+Screen 3 and have not been built yet. See
+`docs/VERIFICATION-REPORT.md`, `docs/AUTH-SCREEN-1.md`, and
+`docs/ONBOARDING-SCREEN-2.md`.
 
 ## Stack
 
@@ -30,9 +34,12 @@ shopledger/
 │   │   ├── auth/callback/        # email verification/reset callback
 │   │   └── globals.css           # Tailwind entry
 │   ├── components/auth/          # mobile-first auth shell + forms
+│   ├── components/onboarding/    # Screen 2 shop setup form
+│   ├── components/app/           # signed-in header
 │   ├── proxy.ts                  # session refresh + route protection
 │   └── lib/
 │       ├── auth/                 # server actions + validation/errors
+│       ├── onboarding/           # Screen 2 actions/validation/business lookup
 │       ├── env.ts                # validated public env vars (Zod)
 │       ├── money.ts              # integer-kobo helpers, ₦ formatting
 │       ├── products.ts           # units, quantity rules, product schema
@@ -53,6 +60,7 @@ shopledger/
 │       └── run-tests.mjs         # 36 automated database tests
 ├── docs/STEP-0-REPORT.md
 ├── docs/AUTH-SCREEN-1.md
+├── docs/ONBOARDING-SCREEN-2.md
 ├── .env.example
 └── package.json
 ```
@@ -151,6 +159,7 @@ git push -u origin main
 
 ```bash
 npm run test:auth   # 12 auth validation/error tests
+npm run test:onboarding # 9 onboarding validation/error tests
 npm run test:db     # 36 database tests (embedded Postgres, no setup)
 npm run typecheck
 npm run build
