@@ -27,7 +27,8 @@
     "test:live": "node tests/live/run-live-tests.mjs",
     "test:auth": "node tests/auth/run-auth-tests.mjs",
     "test:onboarding": "node tests/onboarding/run-onboarding-tests.mjs",
-    "test:products": "node tests/products/run-product-tests.mjs"
+    "test:products": "node tests/products/run-product-tests.mjs",
+    "test:sales": "node tests/sales/run-sale-tests.mjs"
   },
   "version": "0.1.0"
 }

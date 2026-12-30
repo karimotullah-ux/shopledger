@@ -76,13 +76,19 @@ export default async function AppPage({
           </div>
           <p className="mt-4 text-base leading-7 text-[#6f6076]">
             Your shop is ready. Add what you sell in your catalogue, then
-            record daily sales against it.
+            record each daily sale against it.
           </p>
           <Link
-            href="/app/products"
+            href="/app/sell"
             className="primary-action mt-6 block min-h-[3.35rem] rounded-2xl px-5 py-3 text-center text-base font-extrabold text-white"
           >
-            View products →
+            Record a sale →
+          </Link>
+          <Link
+            href="/app/products"
+            className="mt-3 block min-h-[3.35rem] rounded-2xl border border-[#d8c9ae] bg-[#fffaf0]/90 px-5 py-3 text-center text-base font-extrabold text-[#46305a]"
+          >
+            View products
           </Link>
           <div aria-hidden="true" className="ledger-rule mt-6 h-px w-full" />
           <dl className="mt-6 rounded-2xl border border-[#e2d5bd] bg-[#f7efe0] p-4 text-base">

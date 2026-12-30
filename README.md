@@ -5,7 +5,8 @@ shop owners. Mobile-first, Nigerian Naira, one product per sale,
 sales revenue summaries (today / week / month).
 
 **Current state: Step 0 verification complete; Screen 1 accepted;
-Screen 2 verified; Screens 3+4 built for review.**
+Screen 2 verified; Screens 3+4 accepted;
+Screen 5 built for review.**
 Live Supabase validation, off-site encrypted backup to Backblaze
 B2, and a restore drill have passed. Screen 1 adds sign up, email
 verification notice/resend, log in, forgot/reset password, and a
@@ -14,10 +15,13 @@ protected signed-in entry page; Abdulafeez accepted it on
 optional logo, atomic create, first-login routing) and was
 verified with his real shop. Screens 3+4 add the products
 catalogue (list/search/filter, add/edit with compressed photo
-upload, deactivate/reactivate, delete-or-archive). Recording
-sales is Screen 5 and has not been built yet. See
-`docs/VERIFICATION-REPORT.md`, `docs/AUTH-SCREEN-1.md`,
-`docs/ONBOARDING-SCREEN-2.md`, and `docs/PRODUCTS-SCREENS-3-4.md`.
+upload, deactivate/reactivate, delete-or-archive), accepted by
+Abdulafeez. Screen 5 adds recording a sale (active-product grid,
+unit-aware quantity, live total, backdating allowed, future
+refused, idempotent save). Dashboard is Screen 6 and has not
+been built yet. See `docs/VERIFICATION-REPORT.md`,
+`docs/AUTH-SCREEN-1.md`, `docs/ONBOARDING-SCREEN-2.md`,
+`docs/PRODUCTS-SCREENS-3-4.md`, and `docs/SELL-SCREEN-5.md`.
 
 ## Stack
 
@@ -164,6 +168,7 @@ git push -u origin main
 npm run test:auth   # 12 auth validation/error tests
 npm run test:onboarding # 9 onboarding validation/error tests
 npm run test:products # 9 product validation tests
+npm run test:sales # 9 sale validation tests
 npm run test:db     # 36 database tests (embedded Postgres, no setup)
 npm run typecheck
 npm run build
