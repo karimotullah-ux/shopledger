@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app/app-header";
+import { AppNav } from "@/components/app/app-nav";
 import { RecordSale } from "@/components/sales/record-sale";
 import { listProducts } from "@/lib/products/queries";
 import { recordSale } from "@/lib/sales/actions";
@@ -47,6 +48,7 @@ export default async function SellPage() {
           ← Back to your shop
         </Link>
       </p>
+      <AppNav current="/app/sell" />
     </main>
   );
 }

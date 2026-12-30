@@ -6,7 +6,8 @@ sales revenue summaries (today / week / month).
 
 **Current state: Step 0 verification complete; Screen 1 accepted;
 Screen 2 verified; Screens 3+4 accepted;
-Screen 5 built for review.**
+Screen 5 accepted;
+Screens 6+7+8 built for review.**
 Live Supabase validation, off-site encrypted backup to Backblaze
 B2, and a restore drill have passed. Screen 1 adds sign up, email
 verification notice/resend, log in, forgot/reset password, and a
@@ -18,10 +19,15 @@ catalogue (list/search/filter, add/edit with compressed photo
 upload, deactivate/reactivate, delete-or-archive), accepted by
 Abdulafeez. Screen 5 adds recording a sale (active-product grid,
 unit-aware quantity, live total, backdating allowed, future
-refused, idempotent save). Dashboard is Screen 6 and has not
-been built yet. See `docs/VERIFICATION-REPORT.md`,
-`docs/AUTH-SCREEN-1.md`, `docs/ONBOARDING-SCREEN-2.md`,
-`docs/PRODUCTS-SCREENS-3-4.md`, and `docs/SELL-SCREEN-5.md`.
+refused, idempotent save), accepted by Abdulafeez. Screens
+6+7+8 add the dashboard (today's sales revenue/count, active
+products, recent sales), sales history grouped by Lagos day
+with void-with-reason, and today/week/month summaries with a
+per-day breakdown. Settings is Screen 9 and has not been built
+yet. See `docs/VERIFICATION-REPORT.md`, `docs/AUTH-SCREEN-1.md`,
+`docs/ONBOARDING-SCREEN-2.md`, `docs/PRODUCTS-SCREENS-3-4.md`,
+`docs/SELL-SCREEN-5.md`, and
+`docs/DASHBOARD-HISTORY-SUMMARIES-6-7-8.md`.
 
 ## Stack
 
@@ -169,6 +175,7 @@ npm run test:auth   # 12 auth validation/error tests
 npm run test:onboarding # 9 onboarding validation/error tests
 npm run test:products # 9 product validation tests
 npm run test:sales # 9 sale validation tests
+npm run test:reporting # 8 Lagos reporting boundary tests
 npm run test:db     # 36 database tests (embedded Postgres, no setup)
 npm run typecheck
 npm run build

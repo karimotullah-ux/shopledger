@@ -81,3 +81,35 @@ export async function recordSale(
     },
   };
 }
+
+/**
+ * Void a sale with a required reason. The original entry stays
+ * visible as VOID; it is excluded from every total immediately.
+ */
+export async function voidSale(saleId: string, formData: FormData) {
+  const business = await getCurrentBusiness();
+  if (!business) redirect("/app/onboarding");
+
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!UUID_PATTERN.test(saleId)) {
+    redirect("/app/history?message=void-failed");
+  }
+  if (reason.length < 1 || reason.length > 280) {
+    redirect("/app/history?message=void-reason-required");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("void_sale", {
+    p_sale_id: saleId,
+    p_reason: reason,
+  });
+  revalidatePath("/app");
+  revalidatePath("/app/history");
+  if (error) {
+    const message = error.message.includes("sale_already_voided")
+      ? "already-voided"
+      : "void-failed";
+    redirect(`/app/history?message=${message}`);
+  }
+  redirect("/app/history?message=sale-voided");
+}
