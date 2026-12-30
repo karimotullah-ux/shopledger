@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app/app-header";
 import { FormNotice } from "@/components/auth/auth-shell";
@@ -74,9 +75,15 @@ export default async function AppPage({
             </div>
           </div>
           <p className="mt-4 text-base leading-7 text-[#6f6076]">
-            Your shop is ready. Products are the next screen: you will add
-            what you sell there, then record daily sales against it.
+            Your shop is ready. Add what you sell in your catalogue, then
+            record daily sales against it.
           </p>
+          <Link
+            href="/app/products"
+            className="primary-action mt-6 block min-h-[3.35rem] rounded-2xl px-5 py-3 text-center text-base font-extrabold text-white"
+          >
+            View products →
+          </Link>
           <div aria-hidden="true" className="ledger-rule mt-6 h-px w-full" />
           <dl className="mt-6 rounded-2xl border border-[#e2d5bd] bg-[#f7efe0] p-4 text-base">
             <dt className="text-sm font-extrabold uppercase tracking-[0.08em] text-[#46305a]">
