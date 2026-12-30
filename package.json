@@ -29,7 +29,8 @@
     "test:onboarding": "node tests/onboarding/run-onboarding-tests.mjs",
     "test:products": "node tests/products/run-product-tests.mjs",
     "test:sales": "node tests/sales/run-sale-tests.mjs",
-    "test:reporting": "node tests/sales/run-reporting-tests.mjs"
+    "test:reporting": "node tests/sales/run-reporting-tests.mjs",
+    "test:settings": "node tests/settings/run-settings-tests.mjs"
   },
   "version": "0.1.0"
 }

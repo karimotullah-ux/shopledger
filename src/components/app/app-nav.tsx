@@ -5,13 +5,14 @@ const ITEMS = [
   { href: "/app/sell", label: "Sell" },
   { href: "/app/products", label: "Products" },
   { href: "/app/history", label: "History" },
+  { href: "/app/settings", label: "Settings" },
 ] as const;
 
 export function AppNav({ current }: { current: string }) {
   return (
     <nav
       aria-label="Shop sections"
-      className="relative mt-6 grid grid-cols-4 gap-2"
+      className="relative mt-6 grid grid-cols-5 gap-2"
     >
       {ITEMS.map((item) => (
         <Link
