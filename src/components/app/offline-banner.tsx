@@ -11,7 +11,14 @@ export default function OfflineBanner() {
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then(async (registration) => {
+          await registration.update();
+          const ready = await navigator.serviceWorker.ready;
+          ready.active?.postMessage("WARM_CACHE");
+        })
+        .catch(() => undefined);
     }
     return () => {
       window.removeEventListener("online", update);
